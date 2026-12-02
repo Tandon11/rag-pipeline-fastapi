@@ -36,40 +36,70 @@ udemy-genai-python-main/
 ## Architecture HLD
 
 ```mermaid
-    flowchart TB
-    subgraph Indexing["1. Offline Indexing Phase"]
+flowchart TB
+    subgraph Indexing["📦 1. Offline Indexing Phase"]
         direction LR
-        PDF["Source PDF<br/>rag/nodejs.pdf"] --> Indexer["PDF Loader & Chunker<br/>rag/index.py"]
-        Indexer --> EmbedModel["Local Embeddings<br/>SentenceTransformers"]
+        PDF["📄 Source PDF<br/>rag/nodejs.pdf"]
+        Indexer["⚙️ PDF Loader & Chunker<br/>rag/index.py"]
+        EmbedModel["🧠 Local Embeddings<br/>SentenceTransformers"]
+
+        PDF --> Indexer
+        Indexer --> EmbedModel
     end
 
-    subgraph Docker["Docker Infrastructure (127.0.0.1)"]
+    subgraph Docker["🐳 Docker Infrastructure (127.0.0.1)"]
         direction LR
-        Qdrant[("Qdrant Vector DB<br/>:6333")]
-        Redis[("Redis Broker & Result Store<br/>:6379 (Auth via .env)")]
+        Qdrant[("🟣 Qdrant Vector DB<br/>:6333")]
+        Redis[("🔴 Redis Broker & Result Store<br/>:6379 • Auth via .env")]
     end
 
-    subgraph Retrieval["2. Online Retrieval & Generation Phase (Async RQ)"]
+    subgraph Retrieval["⚡ 2. Online Retrieval & Generation Phase (Async RQ)"]
         direction TB
-        Client["Client / Swagger UI<br/>(:8000/docs)"]
-        API["FastAPI Server<br/>rag/server.py (:8000)"]
-        Worker["RQ SimpleWorker<br/>rag/workers/worker.py"]
-        Gemini["Google Gemini API<br/>gemini-3.5-flash-lite"]
+        Client["🌐 Client / Swagger UI<br/>:8000/docs"]
+        API["🚀 FastAPI Server<br/>rag/server.py (:8000)"]
+        Worker["🛠️ RQ SimpleWorker<br/>rag/workers/worker.py"]
+        Gemini["✨ Google Gemini API<br/>gemini-3.5-flash-lite"]
 
-        Client -- "1. POST /chat (user_query)" --> API
-        API -. "3. Return job_id (queued)" .-> Client
-        Worker -- "7. System prompt + chunks + query" --> Gemini
-        Gemini -- "8. Generated response.text" --> Worker
-        Client -- "10. GET /job-status?query_job_id=..." --> API
+        Client -->|"1. POST /chat (user_query)"| API
+        API -.->|"3. Return job_id (queued)"| Client
+        Worker -->|"7. System prompt + chunks + query"| Gemini
+        Gemini -->|"8. Generated response.text"| Worker
+        Client -->|"10. GET /job-status?query_job_id=..."| API
     end
 
-    EmbedModel -- "Upsert chunk vectors + page metadata" --> Qdrant
-    API -- "2. Enqueue process_query" --> Redis
-    Redis -- "4. Dequeue job" --> Worker
-    Worker -- "5. Embed query (SentenceTransformers) & search" --> Qdrant
-    Qdrant -- "6. Top-k relevant chunks" --> Worker
-    Worker -- "9. Store status & result" --> Redis
-    API -. "11. Fetch status / result / error" .-> Redis
+    EmbedModel -->|"Upsert chunk vectors + page metadata"| Qdrant
+    API -->|"2. Enqueue process_query"| Redis
+    Redis -->|"4. Dequeue job"| Worker
+    Worker -->|"5. Embed query & similarity search"| Qdrant
+    Qdrant -->|"6. Top-k relevant chunks"| Worker
+    Worker -->|"9. Store status & result"| Redis
+    API -.->|"11. Fetch status / result / error"| Redis
+
+    %% Phase Container Styling
+    style Indexing fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e3a8a
+    style Docker fill:#ecfeff,stroke:#06b6d4,stroke-width:2px,color:#164e63
+    style Retrieval fill:#f0fdf4,stroke:#10b981,stroke-width:2px,color:#065f46
+
+    %% Component Styling (High-contrast across Light & Dark themes)
+    classDef source fill:#334155,stroke:#0f172a,stroke-width:2px,color:#ffffff
+    classDef process fill:#2563eb,stroke:#1d4ed8,stroke-width:2px,color:#ffffff
+    classDef ml fill:#6366f1,stroke:#4338ca,stroke-width:2px,color:#ffffff
+    classDef qdrant fill:#7c3aed,stroke:#5b21b6,stroke-width:2px,color:#ffffff
+    classDef redis fill:#dc2626,stroke:#991b1b,stroke-width:2px,color:#ffffff
+    classDef client fill:#d97706,stroke:#92400e,stroke-width:2px,color:#ffffff
+    classDef api fill:#0d9488,stroke:#115e59,stroke-width:2px,color:#ffffff
+    classDef worker fill:#059669,stroke:#065f46,stroke-width:2px,color:#ffffff
+    classDef llm fill:#4f46e5,stroke:#3730a3,stroke-width:2px,color:#ffffff
+
+    class PDF source
+    class Indexer process
+    class EmbedModel ml
+    class Qdrant qdrant
+    class Redis redis
+    class Client client
+    class API api
+    class Worker worker
+    class Gemini llm
 ```
 
 ## Prerequisites
