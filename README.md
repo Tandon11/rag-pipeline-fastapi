@@ -36,7 +36,6 @@ udemy-genai-python-main/
 ## Architecture HLD
 
 ```mermaid
-flowchart TB
     flowchart TB
     subgraph Indexing["1. Offline Indexing Phase"]
         direction LR
