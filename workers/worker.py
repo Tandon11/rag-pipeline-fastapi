@@ -40,7 +40,7 @@ async def process_query(user_query:str):
 
     #Augmentation Step
     SYSTEM_PROMPT = f"""
-    You are a helpfull AI Assistant who answeres user query based on the available context retrieved from a PDF file along with page_contents and page number.
+    You are a helpful AI Assistant who answers user query based on the available context retrieved from a PDF file along with page_contents and page number.
 
     You should only ans the user based on the following context and navigate the user to open the right page number to know more.
 
